@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 
 DEFAULT_RTT_PACKAGE_URL=https://github.com/RT-Thread/packages.git
-ENV_URL=https://github.com/RT-Thread/env.git
+# 指向个人镜像仓库的 env_gd_ci 分支（锁定在已验证可用的 65f6991 commit），
+# 而不是官方 RT-Thread/env master，避免上游未来再次悄悄改变 pkgs 行为。
+ENV_URL=https://github.com/jianpingwu1/rtt_env_mirror.git
+ENV_BRANCH=env_gd_ci
 SDK_URL="https://github.com/RT-Thread/sdk.git"
 
 if [ $1 ] && [ $1 = --gitee ]; then
     gitee=1
     DEFAULT_RTT_PACKAGE_URL=https://gitee.com/RT-Thread-Mirror/packages.git
     ENV_URL=https://gitee.com/RT-Thread-Mirror/env.git
+    ENV_BRANCH=master
     SDK_URL="https://gitee.com/RT-Thread-Mirror/sdk.git"
 fi
 
@@ -28,6 +32,6 @@ if ! [ -d $env_dir ]; then
     git clone $package_url $env_dir/packages/packages --depth=1
     echo 'source "$PKGS_DIR/packages/Kconfig"' >$env_dir/packages/Kconfig
     git clone $SDK_URL $env_dir/packages/sdk --depth=1
-    git clone $ENV_URL $env_dir/tools/scripts --depth=1
+    git clone --branch "${ENV_BRANCH:-master}" $ENV_URL $env_dir/tools/scripts --depth=1
     echo -e 'export PATH=`python3 -m site --user-base`/bin:$HOME/.env/tools/scripts:$PATH\nexport RTT_EXEC_PATH=/usr/bin' >$env_dir/env.sh
 fi
